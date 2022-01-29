@@ -1,7 +1,11 @@
 # libGDX Viewports
 
 So… VIEWPORTS! The bane of the libGDX beginner. Viewports are a critical component to controlling how players peer into the world you’ve created for them. And yet some people manage to make games without them. How do they do that? And more importantly, why? Viewports will dramatically improve the visual way your game is consumed by players and they are very easy to understand after grasping a few key concepts.
-Most people make the mistake of jumping straight into projections and world units and all that jazz. No, let’s just look at a game without a viewport. See, it doesn’t look like there’s anything wrong here. But, what if you resize the window. Ahh, yes. That, indeed, looks like crap. And what if we want our game to work on various devices with different aspect ratios? We want everyone to have a similar experience and we certainly don’t want anyone to have an unfair advantage. We need to have some way of controlling that.
+Most people make the mistake of jumping straight into projections and world units and all that jazz. No, let’s just look at a game without a viewport.
+
+![Untitled_1 4 1](https://user-images.githubusercontent.com/12948924/151670859-700dfdef-6201-4998-b39a-fb3b722c2fd9.png)
+
+See, it doesn’t look like there’s anything wrong here. But, what if you resize the window. Ahh, yes. That, indeed, looks like crap. And what if we want our game to work on various devices with different aspect ratios? We want everyone to have a similar experience and we certainly don’t want anyone to have an unfair advantage. We need to have some way of controlling that.
 
 Let’s apply a FitViewport. You have to provide a world width and height to create one. Think of these values as the size of your game window under perfect conditions for now. 800 by 800 is a fine example. Let’s do our resize test again. We’re always going to have the same aspect ratio. This “world” we defined will always be visible. The trouble is that we get these black borders on the side. It’s like trying to watch an old movie on a modern wide-screen TV. Monitors are no longer square.
 
