@@ -216,6 +216,8 @@ public class Core extends ApplicationAdapter {
 
 ScreenViewport is ideal for UI because it will always be pixel for pixel. No black borders and no stretching. If your window is 540x1080, your “world” would be 540x1080. With Scene2D’s ability to dynamically resize widgets with nine patches and the like, there’s really no need for any other viewport in this context. This is really the only way to avoid nasty blurring of fonts and edges. The exception to this is pixel art games, but those should be using advanced setups with framebuffers.
 
+## Overlaying Multiple Viewports
+
 How about a game screen with a user interface overlayed on the top? The best way to achieve this is by having two viewports at the same time.
 
 ![Untitled_1 10 1](https://user-images.githubusercontent.com/12948924/151670892-1c60e8e3-8bf2-436d-af57-e695d642903e.png)
@@ -336,6 +338,8 @@ public class Core extends ApplicationAdapter {
 
 You can, in fact, use as many viewports as you want simultaneously. You just have to make sure to apply each viewport before you start drawing things for that layer. So, I apply the ExtendViewport to draw my game world, then I apply my ScreenViewport to draw the Scene2D stage on top.
 
+## World Units
+
 Hey. Yeah. I’m talking to you. We’ve been avoiding the conversation about world units so far. Let’s talk. I like pixels. My monitor resolution is measured in pixels. My game graphics are made out of pixels. Coming from using the AWT Canvas from way back, pixels make sense to me. But your game world is not made up of pixels. A lot of you use libraries like Box2D to handle your physics and collision detection. Box2D uses meters. For scale, your player character could be just 1 meter tall.
 
 ![Untitled_1 17 1](https://user-images.githubusercontent.com/12948924/151670896-a8c3fdcf-6187-4121-a934-0bb030920d2f.png)
@@ -386,6 +390,8 @@ public class Core extends ApplicationAdapter {
 
 We functionally have the same game, but the units are a lot saner now.
 
+## Projecting and Unprojecting
+
 There are some things that cannot be measured in game units, however. Input for one thing is measured in pixels relative to the window. That’s fine because we can “unproject” the screen coordinates. There are two methods available to us: unproject transforms from screen coordinates to world units. 
 
 ```java
@@ -401,6 +407,8 @@ gameViewport.project(vector2);
 ```
 
 An analogy you can use for this is a movie projector. Your game lives in the projector on those tiny film frames. It is “projected” onto the big screen, or the game window in our case, for your audience to see. And when you have a point on the screen that needs to go back into the game, it needs to be “unprojected”.
+
+## Camera Position
 
 Yes, every viewport has a camera that you can use for project/unproject, but that camera is capable of so much more! This is what you manipulate during gameplay to change the position of the camera.
 
@@ -467,7 +475,11 @@ public class Core extends ApplicationAdapter {
 }
 ```
 
-Now the view follows the player character. You can modify the movement to be a little smoother to be less jarring, but this all depends on the type of game you want to make. You can even use the camera to add a screen shake effect.
+Now the view follows the player character. You can modify the movement to be a little smoother to be less jarring, but this all depends on the type of game you want to make.
+
+## Screen Shake Effect
+
+You can even use the camera to add a screen shake effect.
 
 ```java
 package com.ray3k.demonstration;
@@ -584,6 +596,8 @@ public class ScreenShake {
 }
 ```
 
+## Camera Zoom
+
 Another trick is to change the zoom of the camera. You can give the player direct control of the zoom so they can set it to a comfortable level.
 
 ![Untitled_1 28 1](https://user-images.githubusercontent.com/12948924/151670903-1b8c9493-c7a1-44f2-9ef7-e00971df7845.png)
@@ -605,6 +619,8 @@ Or you can have the gameplay define the zoom. In VTOL, I used a dynamic zoom bas
 ![Untitled_1 29 2](https://user-images.githubusercontent.com/12948924/151670917-b7ce5fb4-f33e-4efe-bacd-cae4ba9e03c6.png)
 
 With control of the zoom and position, you can make your game more cinematic. You can add points of interest or wrest control from the player during the story breaks.
+
+## Minimaps
 
 You’ve got the basics of viewports down. Now let’s get crazy. You can use viewports for more than just your main view. You can use it for minimaps as well as a split screen. How this is done is by setting the position and size of an additional viewport and overlaying it on top of your main view for the minimap.
 
@@ -688,6 +704,8 @@ public class Core extends ApplicationAdapter {
     }
 }
 ```
+
+## Split Screen
 
 And for the splitscreen, position and resize the two viewports side by side.
 
@@ -815,6 +833,8 @@ I think the gold standard for split screens is Lego Batman. And we can see here 
 ![Untitled_1 33 1](https://user-images.githubusercontent.com/12948924/151670928-105f74c1-aca8-454a-b952-daa94c6d4c41.png)
 
 This technique is much more involved and actually leans more on camera manipulation and masks. Make sure to watch our [video on masks](https://youtu.be/qDKmcNFFFng) and see [Groxar's code example](https://github.com/Raxorg/Alejandria/blob/master/core/src/com/epicness/alejandria/module/modules/viewports/AdvancedSplitScreen.java).
+
+## Filling the "Black Border"
 
 Remember that FitViewport had black borders? If you must use that viewport, they don’t necessarily have to be “black”. You can overlay it on top of another viewport with a pattern.
 
@@ -1002,4 +1022,8 @@ public class Core extends ApplicationAdapter {
 
 Make the gutter part of the game.
 
+## Conclusion
+
 That’s viewports in a nutshell. Like I said, there isn’t much to them once you get the basics down. Good luck on your aspect ratio and black bar adventures!
+
+A very special thanks to Groxar, Lyze, and Peanut Panda for their contributions to this guide.
