@@ -211,6 +211,120 @@ How about a game screen with a user interface overlayed on the top? The best way
 
 ![Untitled_1 10 1](https://user-images.githubusercontent.com/12948924/151670892-1c60e8e3-8bf2-436d-af57-e695d642903e.png)
 
+```java
+package com.ray3k.demonstration;
+
+import com.badlogic.gdx.ApplicationAdapter;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.ExtendViewport;
+import com.badlogic.gdx.utils.viewport.ScreenViewport;
+
+public class Core extends ApplicationAdapter {
+    private SpriteBatch spriteBatch;
+    private ExtendViewport extendViewport;
+    private TextureRegion textureRegion;
+    private ScreenViewport screenViewport;
+    private Skin skin;
+    private Stage stage;
+    
+    @Override
+    public void create() {
+        spriteBatch = new SpriteBatch();
+        Texture texture = new Texture(Gdx.files.internal("texture-long.png"));
+        textureRegion = new TextureRegion(texture);
+        extendViewport = new ExtendViewport(800, 800);
+        extendViewport.getCamera().position.set(800, 400, 0);
+        
+        skin = new Skin(Gdx.files.internal("ui/Particle Park UI.json"));
+        screenViewport = new ScreenViewport();
+        stage = new Stage(screenViewport, spriteBatch);
+        Gdx.input.setInputProcessor(stage);
+    
+        Table root = new Table();
+        root.setFillParent(true);
+        root.pad(10);
+        stage.addActor(root);
+        
+        Table table = new Table();
+        root.add(table).growX();
+        
+        table.defaults().space(5);
+        Label label = new Label("Player Health:", skin);
+        table.add(label);
+        
+        ProgressBar progressBar = new ProgressBar(0, 100, 1, false, skin);
+        progressBar.setValue(50);
+        table.add(progressBar).expandX().left();
+        
+        TextButton textButton = new TextButton("Menu", skin);
+        table.add(textButton);
+        
+        root.row();
+        table = new Table();
+        table.setBackground(skin.getDrawable("highlight"));
+        root.add(table).growX().expandY().bottom();
+        
+        ButtonGroup<CheckBox> buttonGroup = new ButtonGroup<>();
+        table.defaults().space(20);
+        CheckBox checkBox = new CheckBox("Option1", skin, "radio");
+        table.add(checkBox);
+        buttonGroup.add(checkBox);
+    
+        checkBox = new CheckBox("Option2", skin, "radio");
+        table.add(checkBox);
+        buttonGroup.add(checkBox);
+    
+        checkBox = new CheckBox("Option3", skin, "radio");
+        table.add(checkBox);
+        buttonGroup.add(checkBox);
+    
+        checkBox = new CheckBox("Option4", skin, "radio");
+        table.add(checkBox);
+        buttonGroup.add(checkBox);
+    
+        checkBox = new CheckBox("Option5", skin, "radio");
+        table.add(checkBox);
+        buttonGroup.add(checkBox);
+    }
+    
+    @Override
+    public void render() {
+        ScreenUtils.clear(Color.BLACK);
+        extendViewport.apply();
+        spriteBatch.setProjectionMatrix(extendViewport.getCamera().combined);
+        spriteBatch.begin();
+        spriteBatch.draw(textureRegion, 0, 0);
+        spriteBatch.end();
+        
+        screenViewport.apply();
+        stage.act();
+        stage.draw();
+    }
+    
+    @Override
+    public void resize(int width, int height) {
+        extendViewport.update(width, height);
+        
+        screenViewport.update(width, height, true);
+    }
+    
+    @Override
+    public void dispose() {
+        spriteBatch.dispose();
+        textureRegion.getTexture().dispose();
+        stage.dispose();
+        skin.dispose();
+    }
+}
+```
+
 You can, in fact, use as many viewports as you want simultaneously. You just have to make sure to apply each viewport before you start drawing things for that layer. So, I apply the ExtendViewport to draw my game world, then I apply my ScreenViewport to draw the Scene2D stage on top.
 
 Hey. Yeah. I’m talking to you. We’ve been avoiding the conversation about world units so far. Let’s talk. I like pixels. My monitor resolution is measured in pixels. My game graphics are made out of pixels. Coming from using the AWT Canvas from way back, pixels make sense to me. But your game world is not made up of pixels. A lot of you use libraries like Box2D to handle your physics and collision detection. Box2D uses meters. For scale, your player character could be just 1 meter tall.
@@ -223,13 +337,69 @@ Now some people come up with some crazy formulas to convert from pixel to meter.
 
 ![Untitled_1 8 1](https://user-images.githubusercontent.com/12948924/151670880-79a4fa20-e955-4c1d-9ee9-5d574990c499.png)
 
+```java
+public class Core extends ApplicationAdapter {
+    private TextureRegion textureRegion;
+    private SpriteBatch spriteBatch;
+    private ExtendViewport extendViewport;
+    
+    @Override
+    public void create() {
+        spriteBatch = new SpriteBatch();
+        Texture texture = new Texture(Gdx.files.internal("texture-long.png"));
+        textureRegion = new TextureRegion(texture);
+        extendViewport = new ExtendViewport(8, 8);
+        extendViewport.getCamera().position.set(8, 4, 0);
+    }
+    
+    @Override
+    public void render() {
+        ScreenUtils.clear(Color.BLACK);
+        extendViewport.apply();
+        spriteBatch.setProjectionMatrix(extendViewport.getCamera().combined);
+        spriteBatch.begin();
+        spriteBatch.draw(textureRegion, 0, 0, 16, 8);
+        spriteBatch.end();
+    }
+    
+    @Override
+    public void resize(int width, int height) {
+        extendViewport.update(width, height);
+    }
+    
+    @Override
+    public void dispose() {
+        spriteBatch.dispose();
+        textureRegion.getTexture().dispose();
+    }
+}
+```
+
 We functionally have the same game, but the units are a lot saner now.
 
-There are some things that cannot be measured in game units, however. Input for one thing is measured in pixels relative to the window. That’s fine because we can “unproject” the screen coordinates. There are two methods available to us: unproject transforms from screen coordinates to world units. Project transforms from world units to screen coordinates. An analogy you can use for this is a movie projector. Your game lives in the projector on those tiny film frames. It is “projected” onto the big screen, or the game window in our case, for your audience to see. And when you have a point on the screen that needs to go back into the game, it needs to be “unprojected”.
+There are some things that cannot be measured in game units, however. Input for one thing is measured in pixels relative to the window. That’s fine because we can “unproject” the screen coordinates. There are two methods available to us: unproject transforms from screen coordinates to world units. 
+
+```java
+Vector2 vector2 = new Vector2(x, y);
+gameViewport.unproject(vector2);
+```
+
+Project transforms from world units to screen coordinates.
+
+```java
+Vector2 vector2 = new Vector2(x, y);
+gameViewport.project(vector2);
+```
+
+An analogy you can use for this is a movie projector. Your game lives in the projector on those tiny film frames. It is “projected” onto the big screen, or the game window in our case, for your audience to see. And when you have a point on the screen that needs to go back into the game, it needs to be “unprojected”.
 
 Yes, every viewport has a camera that you can use for project/unproject, but that camera is capable of so much more! This is what you manipulate during gameplay to change the position of the camera.
 
 ![Untitled_1 26 1](https://user-images.githubusercontent.com/12948924/151670898-83c96874-07c3-47ce-935c-adeb391f6abc.png)
+
+```java
+
+```
 
 Now the view follows the player character. You can modify the movement to be a little smoother to be less jarring, but this all depends on the type of game you want to make. You can even use the camera to add a screen shake effect.
 
@@ -237,7 +407,15 @@ Another trick is to change the zoom of the camera. You can give the player direc
 
 ![Untitled_1 28 1](https://user-images.githubusercontent.com/12948924/151670903-1b8c9493-c7a1-44f2-9ef7-e00971df7845.png)
 
+```java
+((OrthographicCamera) gameViewport.getCamera()).zoom = .5f;
+```
+
 ![Untitled_1 28 2](https://user-images.githubusercontent.com/12948924/151670905-7e977000-11c7-4018-8bdb-d9b483c7b5d1.png)
+
+```java
+((OrthographicCamera) gameViewport.getCamera()).zoom = 2f;
+```
 
 Or you can have the gameplay define the zoom. In VTOL, I used a dynamic zoom based on the player’s speed so they can see obstacles ahead of them.
 
