@@ -15,6 +15,53 @@ Let’s apply a FitViewport.
 
 ![Untitled_1 6 1](https://user-images.githubusercontent.com/12948924/151670863-8d4bfa50-2fad-462e-9ed5-4c24a5be5f35.png)
 
+```java
+package com.ray3k.demonstration;
+
+import com.badlogic.gdx.ApplicationAdapter;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.FitViewport;
+
+public class Core extends ApplicationAdapter {
+    private TextureRegion textureRegion;
+    private SpriteBatch spriteBatch;
+    private FitViewport fitViewport;
+    
+    @Override
+    public void create() {
+        spriteBatch = new SpriteBatch();
+        Texture texture = new Texture(Gdx.files.internal("texture.png"));
+        textureRegion = new TextureRegion(texture);
+        fitViewport = new FitViewport(800, 800);
+    }
+    
+    @Override
+    public void render() {
+        ScreenUtils.clear(Color.BLACK);
+        fitViewport.apply();
+        spriteBatch.begin();
+        spriteBatch.draw(textureRegion, 0, 0);
+        spriteBatch.end();
+    }
+    
+    @Override
+    public void resize(int width, int height) {
+        fitViewport.update(width, height);
+    }
+    
+    @Override
+    public void dispose() {
+        spriteBatch.dispose();
+        textureRegion.getTexture().dispose();
+    }
+}
+```
+
 You have to provide a world width and height to create one. Think of these values as the size of your game window under perfect conditions for now. 800 by 800 is a fine example. Let’s do our resize test again. We’re always going to have the same aspect ratio. This “world” we defined will always be visible. The trouble is that we get these black borders on the side.
 
 ![Untitled_1 6 2](https://user-images.githubusercontent.com/12948924/151670870-50db6c31-43ae-4d6c-b7d5-82f46ba9273a.png)
