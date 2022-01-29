@@ -92,7 +92,7 @@ I think the gold standard for split screens is Lego Batman. And we can see here 
 
 ![Untitled_1 33 1](https://user-images.githubusercontent.com/12948924/151670928-105f74c1-aca8-454a-b952-daa94c6d4c41.png)
 
-This technique is much more involved and actually leans more on camera manipulation and masks. Make sure to watch our video on masks and check the links in the description for Groxar’s code example.
+This technique is much more involved and actually leans more on camera manipulation and masks. Make sure to watch our [video on masks](https://youtu.be/qDKmcNFFFng) and see [Groxar's code example](https://github.com/Raxorg/Alejandria/blob/master/core/src/com/epicness/alejandria/module/modules/viewports/AdvancedSplitScreen.java).
 
 Remember that FitViewport had black borders? If you must use that viewport, they don’t necessarily have to be “black”. You can overlay it on top of another viewport with a pattern.
 
