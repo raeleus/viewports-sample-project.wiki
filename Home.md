@@ -11,6 +11,8 @@ See, it doesn’t look like there’s anything wrong here. But, what if you resi
 
 Ahh, yes. That, indeed, looks like crap. And what if we want our game to work on various devices with different aspect ratios? We want everyone to have a similar experience and we certainly don’t want anyone to have an unfair advantage. We need to have some way of controlling that.
 
+## FitViewport
+
 Let’s apply a FitViewport.
 
 ![Untitled_1 6 1](https://user-images.githubusercontent.com/12948924/151670863-8d4bfa50-2fad-462e-9ed5-4c24a5be5f35.png)
@@ -57,6 +59,8 @@ You have to provide a world width and height to create one. Think of these value
 
 It’s like trying to watch an old movie on a modern wide-screen TV. Monitors are no longer square.
 
+## FillViewport
+
 Choosing a viewport is all about compromise. FitViewport’s concession is adding black borders. FillViewport’s is cutting off part of the view to fill the entire screen.
 
 ![Untitled_1 7 1](https://user-images.githubusercontent.com/12948924/151670876-66c25acd-a08c-4071-b7b8-661621b4fb03.png)
@@ -98,6 +102,9 @@ public class Core extends ApplicationAdapter {
 ```
 
 It maintains the same aspect ratio, but some of the world is going to be hidden.
+
+## ExtendViewport
+
 Neither one of these are completely ideal. That’s why a lot of people go with ExtendViewport for their games.
 
 ![Untitled_1 8 1](https://user-images.githubusercontent.com/12948924/151670880-79a4fa20-e955-4c1d-9ee9-5d574990c499.png)
@@ -141,6 +148,8 @@ public class Core extends ApplicationAdapter {
 ```
 
 It keeps the aspect ratio like a FitViewport, but to avoid the black borders it extends the visible world to fill in the empty space. So, you’re not going to have full control of the view dimensions, but this is the best option for explorable worlds.
+
+## ScreenViewport
 
 The truth is you have to pick the best viewport for the circumstances of your game. And you don’t have to stick with one viewport either. You can have a different viewport for every screen. For example, your game screen could have an ExtendViewport and your menu could have a ScreenViewport.
 
