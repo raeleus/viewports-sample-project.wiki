@@ -1030,4 +1030,8 @@ Make the gutter part of the game.
 
 That’s viewports in a nutshell. Like I said, there isn’t much to them once you get the basics down. Good luck on your aspect ratio and black bar adventures!
 
+Please see the following pages for further information: 
+https://libgdx.com/wiki/graphics/viewports 
+https://libgdx.com/wiki/graphics/2d/orthographic-camera 
+
 A very special thanks to Groxar, Lyze, and Peanut Panda for their contributions to this guide.
