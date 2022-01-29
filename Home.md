@@ -11,6 +11,10 @@ See, it doesn’t look like there’s anything wrong here. But, what if you resi
 
 Ahh, yes. That, indeed, looks like crap. And what if we want our game to work on various devices with different aspect ratios? We want everyone to have a similar experience and we certainly don’t want anyone to have an unfair advantage. We need to have some way of controlling that.
 
+## Demonstration Assets
+
+Place the following assets in your project's assets folder if you want to follow along: [Viewports Demo Assets.zip](https://github.com/raeleus/viewports-sample-project/files/7964323/Viewports.Demo.Assets.zip)
+
 ## FitViewport
 
 Let’s apply a FitViewport.
