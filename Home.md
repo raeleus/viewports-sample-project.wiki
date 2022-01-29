@@ -50,15 +50,58 @@ Hey. Yeah. I’m talking to you. We’ve been avoiding the conversation about wo
 
 This works because measurements are nice and small. You get more floating-point error when you increase the scale of your numbers. Box2D would simply implode if you tried to feed it pixel values. I have to admit, I use pixel units for my jam games and I always regret it when I’m defining gravity in tens of thousands of pixels per frame. Not good. Even if you don’t use Box2D, using meters or any sort of game unit that you define is also a lot simpler to work with and conceptualize.
 
-Now some people come up with some crazy formulas to convert from pixel to meter. That is not necessary. You define your viewports in your world units. So, my example of a Viewport before: 800x800 pixels. For simplicity, I’ll just say 1 meter is 100 pixels, but you come up with your own scale that matches the elements of your game. This could be the size of your player or your tiles if you’re making a tile-based game. We’ll now create our new Viewport as 8x8 units. Then we’ll position the elements of our game in game units and the speed the player moves in units per frame. (labeled diagram with x,y positions fade into unit positions) We functionally have the same game, but the units are a lot saner now.
-There are some things that cannot be measured in game units, however. Input for one thing is measured in pixels relative to the window. That’s fine because we can “unproject” the screen coordinates. There are two methods available to us: unproject transforms from screen coordinates to world units. Project transforms from world units to screen coordinates. An analogy you can use for this is a movie projector. Your game lives in the projector on those tiny film frames. It is “projected” onto the big screen, or the game window in our case, for your audience to see. And when you have a point on the screen that needs to go back into the game, it needs to be “unprojected”. Take a look at the examples linked in the description.
+Now some people come up with some crazy formulas to convert from pixel to meter. That is not necessary. You define your viewports in your world units. So, my example of a Viewport before: 800x800 pixels. For simplicity, I’ll just say 1 meter is 100 pixels, but you come up with your own scale that matches the elements of your game. This could be the size of your player or your tiles if you’re making a tile-based game. We’ll now create our new Viewport as 8x8 units. Then we’ll position the elements of our game in game units and the speed the player moves in units per frame.  
 
-Yes, every viewport has a camera that you can use for project/unproject, but that camera is capable of so much more! This is what you manipulate during gameplay to change the position of the camera. Now the view follows the player character. You can modify the movement to be a little smoother to be less jarring, but this all depends on the type of game you want to make. You can even use the camera to add a screen shake effect.
-Another trick is to change the zoom of the camera. You can give the player direct control of the zoom so they can set it to a comfortable level. Or you can have the gameplay define the zoom. In VTOL, I used a dynamic zoom based on the player’s speed so they can see obstacles ahead of them.
+![Untitled_1 8 1](https://user-images.githubusercontent.com/12948924/151670880-79a4fa20-e955-4c1d-9ee9-5d574990c499.png)
+
+We functionally have the same game, but the units are a lot saner now.
+
+There are some things that cannot be measured in game units, however. Input for one thing is measured in pixels relative to the window. That’s fine because we can “unproject” the screen coordinates. There are two methods available to us: unproject transforms from screen coordinates to world units. Project transforms from world units to screen coordinates. An analogy you can use for this is a movie projector. Your game lives in the projector on those tiny film frames. It is “projected” onto the big screen, or the game window in our case, for your audience to see. And when you have a point on the screen that needs to go back into the game, it needs to be “unprojected”.
+
+Yes, every viewport has a camera that you can use for project/unproject, but that camera is capable of so much more! This is what you manipulate during gameplay to change the position of the camera.
+
+![Untitled_1 26 1](https://user-images.githubusercontent.com/12948924/151670898-83c96874-07c3-47ce-935c-adeb391f6abc.png)
+
+Now the view follows the player character. You can modify the movement to be a little smoother to be less jarring, but this all depends on the type of game you want to make. You can even use the camera to add a screen shake effect.
+
+Another trick is to change the zoom of the camera. You can give the player direct control of the zoom so they can set it to a comfortable level.
+
+![Untitled_1 28 1](https://user-images.githubusercontent.com/12948924/151670903-1b8c9493-c7a1-44f2-9ef7-e00971df7845.png)
+
+![Untitled_1 28 2](https://user-images.githubusercontent.com/12948924/151670905-7e977000-11c7-4018-8bdb-d9b483c7b5d1.png)
+
+Or you can have the gameplay define the zoom. In VTOL, I used a dynamic zoom based on the player’s speed so they can see obstacles ahead of them.
+
+![Untitled_1 29 1](https://user-images.githubusercontent.com/12948924/151670909-33299ba0-7596-4cb6-9189-468b0d4e2408.png)
+
+![Untitled_1 29 2](https://user-images.githubusercontent.com/12948924/151670917-b7ce5fb4-f33e-4efe-bacd-cae4ba9e03c6.png)
+
 With control of the zoom and position, you can make your game more cinematic. You can add points of interest or wrest control from the player during the story breaks.
 
-You’ve got the basics of viewports down. Now let’s get crazy. You can use viewports for more than just your main view. You can use it for minimaps as well as a split screen. How this is done is by setting the position and size of an additional viewport and overlaying it on top of your main view for the minimap. And for the splitscreen, position and resize the two viewports side by side. It’s that simple.
-I think the gold standard for split screens is Lego Batman. And we can see here our resident genius Groxar made an excellent implementation in libGDX. This technique is much more involved and actually leans more on camera manipulation and masks. Make sure to watch our video on masks and check the links in the description for Groxar’s code example.
+You’ve got the basics of viewports down. Now let’s get crazy. You can use viewports for more than just your main view. You can use it for minimaps as well as a split screen. How this is done is by setting the position and size of an additional viewport and overlaying it on top of your main view for the minimap.
 
-Remember that FitViewport had black borders? If you must use that viewport, they don’t necessarily have to be “black”. You can overlay it on top of another viewport with a pattern. Or better yet, fill it with relevant player statistics. Make the gutter part of the game.
+![Untitled_1 30 1](https://user-images.githubusercontent.com/12948924/151670923-2eb433fc-f5e6-4cf0-b5be-47770898cfe7.png)
+
+And for the splitscreen, position and resize the two viewports side by side.
+
+![Untitled_1 31 1](https://user-images.githubusercontent.com/12948924/151670926-af932db6-e78a-4b5a-b3a1-af839a63d4be.png)
+
+It’s that simple.
+
+I think the gold standard for split screens is Lego Batman. And we can see here our resident genius Groxar made an excellent implementation in libGDX.
+
+![Untitled_1 33 1](https://user-images.githubusercontent.com/12948924/151670928-105f74c1-aca8-454a-b952-daa94c6d4c41.png)
+
+This technique is much more involved and actually leans more on camera manipulation and masks. Make sure to watch our video on masks and check the links in the description for Groxar’s code example.
+
+Remember that FitViewport had black borders? If you must use that viewport, they don’t necessarily have to be “black”. You can overlay it on top of another viewport with a pattern.
+
+![Untitled_1 34 1](https://user-images.githubusercontent.com/12948924/151670931-93ed1909-6906-45bd-a11b-84697a93285f.png)
+
+Or better yet, fill it with relevant player statistics.
+
+![Untitled_1 35 1](https://user-images.githubusercontent.com/12948924/151670937-fb90c0c6-b2eb-45c0-9fd3-7ba5a0c22db3.png)
+
+Make the gutter part of the game.
+
 That’s viewports in a nutshell. Like I said, there isn’t much to them once you get the basics down. Good luck on your aspect ratio and black bar adventures!
