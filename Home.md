@@ -16,17 +16,6 @@ Let’s apply a FitViewport.
 ![Untitled_1 6 1](https://user-images.githubusercontent.com/12948924/151670863-8d4bfa50-2fad-462e-9ed5-4c24a5be5f35.png)
 
 ```java
-package com.ray3k.demonstration;
-
-import com.badlogic.gdx.ApplicationAdapter;
-import com.badlogic.gdx.Gdx;
-import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Texture;
-import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.utils.ScreenUtils;
-import com.badlogic.gdx.utils.viewport.FitViewport;
-
 public class Core extends ApplicationAdapter {
     private TextureRegion textureRegion;
     private SpriteBatch spriteBatch;
@@ -72,16 +61,149 @@ Choosing a viewport is all about compromise. FitViewport’s concession is addin
 
 ![Untitled_1 7 1](https://user-images.githubusercontent.com/12948924/151670876-66c25acd-a08c-4071-b7b8-661621b4fb03.png)
 
+```java
+public class Core extends ApplicationAdapter {
+    private TextureRegion textureRegion;
+    private SpriteBatch spriteBatch;
+    private FillViewport fillViewport;
+    
+    @Override
+    public void create() {
+        spriteBatch = new SpriteBatch();
+        Texture texture = new Texture(Gdx.files.internal("texture.png"));
+        textureRegion = new TextureRegion(texture);
+        fillViewport = new FillViewport(800, 800);
+    }
+    
+    @Override
+    public void render() {
+        ScreenUtils.clear(Color.BLACK);
+        fillViewport.apply();
+        spriteBatch.begin();
+        spriteBatch.draw(textureRegion, 0, 0);
+        spriteBatch.end();
+    }
+    
+    @Override
+    public void resize(int width, int height) {
+        fillViewport.update(width, height);
+    }
+    
+    @Override
+    public void dispose() {
+        spriteBatch.dispose();
+        textureRegion.getTexture().dispose();
+    }
+}
+```
+
 It maintains the same aspect ratio, but some of the world is going to be hidden.
 Neither one of these are completely ideal. That’s why a lot of people go with ExtendViewport for their games.
 
 ![Untitled_1 8 1](https://user-images.githubusercontent.com/12948924/151670880-79a4fa20-e955-4c1d-9ee9-5d574990c499.png)
+
+```java
+public class Core extends ApplicationAdapter {
+    private TextureRegion textureRegion;
+    private SpriteBatch spriteBatch;
+    private ExtendViewport extendViewport;
+    
+    @Override
+    public void create() {
+        spriteBatch = new SpriteBatch();
+        Texture texture = new Texture(Gdx.files.internal("texture-long.png"));
+        textureRegion = new TextureRegion(texture);
+        extendViewport = new ExtendViewport(800, 800);
+        extendViewport.getCamera().position.set(800, 400, 0);
+    }
+    
+    @Override
+    public void render() {
+        ScreenUtils.clear(Color.BLACK);
+        extendViewport.apply();
+        spriteBatch.setProjectionMatrix(extendViewport.getCamera().combined);
+        spriteBatch.begin();
+        spriteBatch.draw(textureRegion, 0, 0);
+        spriteBatch.end();
+    }
+    
+    @Override
+    public void resize(int width, int height) {
+        extendViewport.update(width, height);
+    }
+    
+    @Override
+    public void dispose() {
+        spriteBatch.dispose();
+        textureRegion.getTexture().dispose();
+    }
+}
+```
 
 It keeps the aspect ratio like a FitViewport, but to avoid the black borders it extends the visible world to fill in the empty space. So, you’re not going to have full control of the view dimensions, but this is the best option for explorable worlds.
 
 The truth is you have to pick the best viewport for the circumstances of your game. And you don’t have to stick with one viewport either. You can have a different viewport for every screen. For example, your game screen could have an ExtendViewport and your menu could have a ScreenViewport.
 
 ![Untitled_1 9 1](https://user-images.githubusercontent.com/12948924/151670885-9593e80f-934d-47d4-b5b3-4ec3a17c671a.png)
+
+```java
+public class Core extends ApplicationAdapter {
+    private SpriteBatch spriteBatch;
+    private ScreenViewport screenViewport;
+    private Skin skin;
+    private Stage stage;
+    private Dialog dialog;
+    
+    @Override
+    public void create() {
+        spriteBatch = new SpriteBatch();
+        skin = new Skin(Gdx.files.internal("ui/Particle Park UI.json"));
+        screenViewport = new ScreenViewport();
+        stage = new Stage(screenViewport, spriteBatch);
+        Gdx.input.setInputProcessor(stage);
+    
+        dialog = new Dialog("Game Menu", skin);
+        dialog.getTitleLabel().setAlignment(Align.center);
+        Table table = dialog.getContentTable();
+        table.pad(10);
+        
+        table.row();
+        table.defaults().width(150);
+        TextButton textButton = new TextButton("Play", skin);
+        table.add(textButton);
+        
+        table.row();
+        textButton = new TextButton("Options", skin);
+        table.add(textButton);
+        
+        table.row();
+        textButton = new TextButton("Quit", skin);
+        table.add(textButton);
+        dialog.show(stage);
+    }
+    
+    @Override
+    public void render() {
+        ScreenUtils.clear(Color.DARK_GRAY);
+        screenViewport.apply();
+        stage.act();
+        stage.draw();
+    }
+    
+    @Override
+    public void resize(int width, int height) {
+        screenViewport.update(width, height, true);
+        dialog.setPosition(Math.round((stage.getWidth() - dialog.getWidth()) / 2), Math.round((stage.getHeight() - dialog.getHeight()) / 2));
+    }
+    
+    @Override
+    public void dispose() {
+        spriteBatch.dispose();
+        stage.dispose();
+        skin.dispose();
+    }
+}
+```
 
 ScreenViewport is ideal for UI because it will always be pixel for pixel. No black borders and no stretching. If your window is 540x1080, your “world” would be 540x1080. With Scene2D’s ability to dynamically resize widgets with nine patches and the like, there’s really no need for any other viewport in this context. This is really the only way to avoid nasty blurring of fonts and edges. The exception to this is pixel art games, but those should be using advanced setups with framebuffers.
 
