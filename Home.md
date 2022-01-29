@@ -398,10 +398,182 @@ Yes, every viewport has a camera that you can use for project/unproject, but tha
 ![Untitled_1 26 1](https://user-images.githubusercontent.com/12948924/151670898-83c96874-07c3-47ce-935c-adeb391f6abc.png)
 
 ```java
-
+public class Core extends ApplicationAdapter {
+    private TextureRegion levelRegion;
+    private TextureRegion playerRegion;
+    private SpriteBatch spriteBatch;
+    private FitViewport gameViewport;
+    private float playerX;
+    private float playerY;
+    private static final float MOVE_SPEED = 150f;
+    
+    @Override
+    public void create() {
+        spriteBatch = new SpriteBatch();
+        Texture texture = new Texture(Gdx.files.internal("level.png"));
+        levelRegion = new TextureRegion(texture);
+        texture = new Texture(Gdx.files.internal("player.png"));
+        playerRegion = new TextureRegion(texture);
+        
+        gameViewport = new FitViewport(800, 800);
+    }
+    
+    @Override
+    public void render() {
+        float delta = Gdx.graphics.getDeltaTime();
+        
+        if (Gdx.input.isKeyPressed(Keys.A)) {
+            playerX -= MOVE_SPEED * delta;
+        } else if (Gdx.input.isKeyPressed(Keys.D)) {
+            playerX += MOVE_SPEED * delta;
+        }
+        
+        if (Gdx.input.isKeyPressed(Keys.S)) {
+            playerY -= MOVE_SPEED * delta;
+        } else if (Gdx.input.isKeyPressed(Keys.W)) {
+            playerY += MOVE_SPEED * delta;
+        }
+        
+        gameViewport.getCamera().position.set(playerX, playerY, 0);
+        
+        ScreenUtils.clear(Color.BLACK);
+        gameViewport.apply();
+        spriteBatch.setProjectionMatrix(gameViewport.getCamera().combined);
+        spriteBatch.begin();
+        spriteBatch.draw(levelRegion, 0, 0);
+        spriteBatch.draw(playerRegion, playerX, playerY);
+        spriteBatch.end();
+    }
+    
+    @Override
+    public void resize(int width, int height) {
+        gameViewport.update(width, height);
+    }
+    
+    @Override
+    public void dispose() {
+        spriteBatch.dispose();
+        levelRegion.getTexture().dispose();
+    }
+}
 ```
 
 Now the view follows the player character. You can modify the movement to be a little smoother to be less jarring, but this all depends on the type of game you want to make. You can even use the camera to add a screen shake effect.
+
+```java
+package com.ray3k.demonstration;
+
+import com.badlogic.gdx.ApplicationAdapter;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.ExtendViewport;
+
+public class Core extends ApplicationAdapter {
+    private TextureRegion textureRegion;
+    private SpriteBatch spriteBatch;
+    private ExtendViewport extendViewport;
+    private ScreenShake screenShake;
+    
+    @Override
+    public void create() {
+        spriteBatch = new SpriteBatch();
+        Texture texture = new Texture(Gdx.files.internal("zebra.png"));
+        textureRegion = new TextureRegion(texture);
+        extendViewport = new ExtendViewport(800, 800);
+        extendViewport.getCamera().position.set(400, 400, 0);
+        screenShake = new ScreenShake();
+        screenShake.shake(20f, 1, 20, 20f, true);
+    }
+    
+    @Override
+    public void render() {
+        ScreenUtils.clear(Color.WHITE);
+        extendViewport.apply();
+        spriteBatch.setProjectionMatrix(extendViewport.getCamera().combined);
+        spriteBatch.begin();
+        spriteBatch.draw(textureRegion, 0, 0);
+        spriteBatch.end();
+        screenShake.update(Gdx.graphics.getDeltaTime(), extendViewport.getCamera(), Gdx.graphics.getWidth(),
+                Gdx.graphics.getHeight());
+    }
+    
+    @Override
+    public void resize(int width, int height) {
+        extendViewport.update(width, height);
+    }
+    
+    @Override
+    public void dispose() {
+        spriteBatch.dispose();
+        textureRegion.getTexture().dispose();
+    }
+}
+```
+
+ScreenShake class by Peanut Panda:
+```java
+public class ScreenShake {
+    float[] samples;
+    Random rand = new Random();
+    float internalTimer = 0;
+    float shakeDuration = 0;
+    
+    int duration = 5; // In seconds, make longer if you want more variation
+    int frequency = 35; // hertz
+    float amplitude = 20; // how much you want to shake
+    boolean falloff = true; // if the shake should decay as it expires
+    
+    int sampleCount;
+    
+    public ScreenShake() {
+        sampleCount = duration * frequency;
+        samples = new float[sampleCount];
+        for (int i = 0; i < sampleCount; i++) {
+            samples[i] = rand.nextFloat() * 2f - 1f;
+        }
+    }
+    
+    public void update(float dt, Camera camera, float screenWidth, float screenHeight) {
+        internalTimer += dt;
+        if (internalTimer > duration) internalTimer -= duration;
+        if (shakeDuration > 0) {
+            shakeDuration -= dt;
+            float shakeTime = (internalTimer * frequency);
+            int first = (int) shakeTime;
+            int second = (first + 1) % sampleCount;
+            int third = (first + 2) % sampleCount;
+            float deltaT = shakeTime - (int) shakeTime;
+            float deltaX = samples[first] * deltaT + samples[second] * (1f - deltaT);
+            float deltaY = samples[second] * deltaT + samples[third] * (1f - deltaT);
+            
+            camera.position.x = screenWidth / 2 + deltaX * amplitude * (falloff ? Math.min(shakeDuration, 1f) : 1f);
+            camera.position.y = screenHeight / 2 + deltaY * amplitude * (falloff ? Math.min(shakeDuration, 1f) : 1f);
+            camera.update();
+        }
+    }
+    
+    /**
+     * @param d  duration of the shake in seconds
+     * @param d2 in seconds, make longer if you want more variation
+     * @param f  hertz
+     * @param a  how much you want to shake
+     * @param fo if the shake should decay as it expires
+     */
+    public void shake(float d, int d2, int f, float a, boolean fo) {
+        shakeDuration = d;
+        duration = d2;
+        frequency = f;
+        amplitude = a;
+        falloff = fo;
+        
+        
+    }
+}
+```
 
 Another trick is to change the zoom of the camera. You can give the player direct control of the zoom so they can set it to a comfortable level.
 
@@ -429,9 +601,203 @@ You’ve got the basics of viewports down. Now let’s get crazy. You can use vi
 
 ![Untitled_1 30 1](https://user-images.githubusercontent.com/12948924/151670923-2eb433fc-f5e6-4cf0-b5be-47770898cfe7.png)
 
+```java
+public class Core extends ApplicationAdapter {
+    private TextureRegion levelRegion;
+    private TextureRegion playerRegion;
+    private TextureRegion minimapRegion;
+    private TextureRegion playerMinimapRegion;
+    private SpriteBatch spriteBatch;
+    private ExtendViewport gameViewport;
+    private FitViewport mapViewport;
+    private float playerX;
+    private float playerY;
+    private static final float MOVE_SPEED = 150f;
+    
+    @Override
+    public void create() {
+        spriteBatch = new SpriteBatch();
+        Texture texture = new Texture(Gdx.files.internal("level.png"));
+        levelRegion = new TextureRegion(texture);
+        texture = new Texture(Gdx.files.internal("player.png"));
+        playerRegion = new TextureRegion(texture);
+        texture = new Texture(Gdx.files.internal("minimap.png"));
+        minimapRegion = new TextureRegion(texture);
+        texture = new Texture(Gdx.files.internal("player-minimap.png"));
+        playerMinimapRegion = new TextureRegion(texture);
+        
+        gameViewport = new ExtendViewport(800, 800);
+        gameViewport.getCamera().position.set(400, 400, 0);
+        
+        mapViewport = new FitViewport(800, 800);
+        mapViewport.getCamera().position.set(400, 400, 0);
+        mapViewport.setScreenBounds(Gdx.graphics.getWidth() - 120, 20, 100, 100);
+    }
+    
+    @Override
+    public void render() {
+        float delta = Gdx.graphics.getDeltaTime();
+        
+        if (Gdx.input.isKeyPressed(Keys.LEFT)) {
+            playerX -= MOVE_SPEED * delta;
+        } else if (Gdx.input.isKeyPressed(Keys.RIGHT)) {
+            playerX += MOVE_SPEED * delta;
+        }
+    
+        if (Gdx.input.isKeyPressed(Keys.DOWN)) {
+            playerY -= MOVE_SPEED * delta;
+        } else if (Gdx.input.isKeyPressed(Keys.UP)) {
+            playerY += MOVE_SPEED * delta;
+        }
+        
+        ScreenUtils.clear(Color.BLACK);
+        gameViewport.apply();
+        spriteBatch.setProjectionMatrix(gameViewport.getCamera().combined);
+        spriteBatch.begin();
+        spriteBatch.draw(levelRegion, 0, 0);
+        spriteBatch.draw(playerRegion, playerX, playerY);
+        spriteBatch.end();
+        
+        mapViewport.apply();
+        spriteBatch.setProjectionMatrix(mapViewport.getCamera().combined);
+        spriteBatch.begin();
+        spriteBatch.draw(minimapRegion, 0, 0);
+        spriteBatch.draw(playerMinimapRegion, playerX, playerY);
+        spriteBatch.end();
+    }
+    
+    @Override
+    public void resize(int width, int height) {
+        gameViewport.update(width, height);
+        mapViewport.setScreenBounds(width - 120, 20, 100, 100);
+    }
+    
+    @Override
+    public void dispose() {
+        spriteBatch.dispose();
+        levelRegion.getTexture().dispose();
+    }
+}
+```
+
 And for the splitscreen, position and resize the two viewports side by side.
 
 ![Untitled_1 31 1](https://user-images.githubusercontent.com/12948924/151670926-af932db6-e78a-4b5a-b3a1-af839a63d4be.png)
+
+```java
+public class Core extends ApplicationAdapter {
+    private TextureRegion levelRegion;
+    private TextureRegion playerRegion;
+    private SpriteBatch spriteBatch;
+    private CustomViewport player1Viewport;
+    private CustomViewport player2Viewport;
+    private float player1X;
+    private float player1Y;
+    private float player2X;
+    private float player2Y;
+    private static final float MOVE_SPEED = 150f;
+    
+    @Override
+    public void create() {
+        spriteBatch = new SpriteBatch();
+        Texture texture = new Texture(Gdx.files.internal("level.png"));
+        levelRegion = new TextureRegion(texture);
+        texture = new Texture(Gdx.files.internal("player.png"));
+        playerRegion = new TextureRegion(texture);
+        
+        player1Viewport = new CustomViewport(true, 800, 800);
+        ((OrthographicCamera)player1Viewport.getCamera()).zoom = .5f;
+        player2Viewport = new CustomViewport(false, 800, 800);
+        ((OrthographicCamera)player2Viewport.getCamera()).zoom = .5f;
+    }
+    
+    @Override
+    public void render() {
+        float delta = Gdx.graphics.getDeltaTime();
+        
+        if (Gdx.input.isKeyPressed(Keys.A)) {
+            player1X -= MOVE_SPEED * delta;
+        } else if (Gdx.input.isKeyPressed(Keys.D)) {
+            player1X += MOVE_SPEED * delta;
+        }
+    
+        if (Gdx.input.isKeyPressed(Keys.S)) {
+            player1Y -= MOVE_SPEED * delta;
+        } else if (Gdx.input.isKeyPressed(Keys.W)) {
+            player1Y += MOVE_SPEED * delta;
+        }
+        
+        player1Viewport.getCamera().position.set(player1X, player1Y, 0);
+    
+        if (Gdx.input.isKeyPressed(Keys.LEFT)) {
+            player2X -= MOVE_SPEED * delta;
+        } else if (Gdx.input.isKeyPressed(Keys.RIGHT)) {
+            player2X += MOVE_SPEED * delta;
+        }
+    
+        if (Gdx.input.isKeyPressed(Keys.DOWN)) {
+            player2Y -= MOVE_SPEED * delta;
+        } else if (Gdx.input.isKeyPressed(Keys.UP)) {
+            player2Y += MOVE_SPEED * delta;
+        }
+    
+        player2Viewport.getCamera().position.set(player2X, player2Y, 0);
+        
+        ScreenUtils.clear(Color.BLACK);
+        player1Viewport.apply();
+        spriteBatch.setProjectionMatrix(player1Viewport.getCamera().combined);
+        spriteBatch.begin();
+        spriteBatch.draw(levelRegion, 0, 0);
+        spriteBatch.draw(playerRegion, player1X, player1Y);
+        spriteBatch.draw(playerRegion, player2X, player2Y);
+        spriteBatch.end();
+    
+        player2Viewport.apply();
+        spriteBatch.setProjectionMatrix(player2Viewport.getCamera().combined);
+        spriteBatch.begin();
+        spriteBatch.draw(levelRegion, 0, 0);
+        spriteBatch.draw(playerRegion, player1X, player1Y);
+        spriteBatch.draw(playerRegion, player2X, player2Y);
+        spriteBatch.end();
+    }
+    
+    @Override
+    public void resize(int width, int height) {
+        player1Viewport.update(width, height);
+        player2Viewport.update(width, height);
+    }
+    
+    @Override
+    public void dispose() {
+        spriteBatch.dispose();
+        levelRegion.getTexture().dispose();
+    }
+    
+    private static class CustomViewport extends Viewport {
+        private boolean leftSide = true;
+        
+        public CustomViewport(boolean leftSide, float worldWidth, float worldHeight) {
+            this(leftSide, worldWidth, worldHeight, new OrthographicCamera());
+        }
+    
+        public CustomViewport (boolean leftSide, float worldWidth, float worldHeight, Camera camera) {
+            this.leftSide = leftSide;
+            setWorldSize(worldWidth, worldHeight);
+            setCamera(camera);
+        }
+    
+        public void update (int screenWidth, int screenHeight, boolean centerCamera) {
+            Vector2 scaled = Scaling.fit.apply(getWorldWidth(), getWorldHeight(), screenWidth / 2f, screenHeight);
+            int viewportWidth = Math.round(scaled.x);
+            int viewportHeight = Math.round(scaled.y);
+            
+            setScreenBounds(leftSide ? 0 : viewportWidth, (screenHeight - viewportHeight) / 2, viewportWidth, viewportHeight);
+        
+            apply(centerCamera);
+        }
+    }
+}
+```
 
 It’s that simple.
 
@@ -445,9 +811,185 @@ Remember that FitViewport had black borders? If you must use that viewport, they
 
 ![Untitled_1 34 1](https://user-images.githubusercontent.com/12948924/151670931-93ed1909-6906-45bd-a11b-84697a93285f.png)
 
+```java
+public class Core extends ApplicationAdapter {
+    private TextureRegion textureRegion;
+    private SpriteBatch spriteBatch;
+    private FillViewport fillViewport;
+    private FitViewport fitViewport;
+    private TiledDrawable tiledDrawable;
+    
+    @Override
+    public void create() {
+        spriteBatch = new SpriteBatch();
+        
+        Texture texture = new Texture(Gdx.files.internal("texture.png"));
+        textureRegion = new TextureRegion(texture);
+        
+        texture = new Texture(Gdx.files.internal("pattern.png"));
+        tiledDrawable = new TiledDrawable(new TextureRegion(texture));
+        
+        fillViewport = new FillViewport(800, 800);
+        fitViewport = new FitViewport(800, 800);
+    }
+    
+    @Override
+    public void render() {
+        ScreenUtils.clear(Color.BLACK);
+        
+        fillViewport.apply();
+        spriteBatch.setProjectionMatrix(fillViewport.getCamera().combined);
+        spriteBatch.begin();
+        tiledDrawable.draw(spriteBatch, 0, 0, 800, 800);
+        spriteBatch.end();
+        
+        fitViewport.apply();
+        spriteBatch.setProjectionMatrix(fitViewport.getCamera().combined);
+        spriteBatch.begin();
+        spriteBatch.draw(textureRegion, 0, 0);
+        spriteBatch.end();
+    }
+    
+    @Override
+    public void resize(int width, int height) {
+        fillViewport.update(width, height, true);
+        fitViewport.update(width, height, true);
+    }
+    
+    @Override
+    public void dispose() {
+        spriteBatch.dispose();
+        textureRegion.getTexture().dispose();
+    }
+}
+```
+
 Or better yet, fill it with relevant player statistics.
 
 ![Untitled_1 35 1](https://user-images.githubusercontent.com/12948924/151670937-fb90c0c6-b2eb-45c0-9fd3-7ba5a0c22db3.png)
+
+```java
+public class Core extends ApplicationAdapter {
+    private TextureRegion textureRegion;
+    private TextureRegion soldierRegion;
+    private TextureRegion healthRegion;
+    private TextureRegion ammoRegion;
+    private SpriteBatch spriteBatch;
+    private ScreenViewport leftViewport;
+    private ScreenViewport rightViewport;
+    private FitViewport fitViewport;
+    private Skin skin;
+    private Stage leftStage;
+    private Stage rightStage;
+    
+    @Override
+    public void create() {
+        spriteBatch = new SpriteBatch();
+        
+        Texture texture = new Texture(Gdx.files.internal("texture.png"));
+        textureRegion = new TextureRegion(texture);
+        
+        texture = new Texture(Gdx.files.internal("infantry.png"));
+        soldierRegion = new TextureRegion(texture);
+    
+        texture = new Texture(Gdx.files.internal("health.png"));
+        healthRegion = new TextureRegion(texture);
+    
+        texture = new Texture(Gdx.files.internal("ammo.png"));
+        ammoRegion = new TextureRegion(texture);
+        
+        skin = new Skin(Gdx.files.internal("ui/Particle Park UI.json"));
+        
+        leftViewport = new ScreenViewport();
+        leftStage = new Stage(leftViewport);
+        
+        rightViewport = new ScreenViewport();
+        rightStage = new Stage(rightViewport);
+        
+        fitViewport = new FitViewport(800, 800);
+    
+        Table root = new Table();
+        root.setFillParent(true);
+        root.pad(10);
+        leftStage.addActor(root);
+    
+        root.defaults().space(10);
+        TextureRegionDrawable drawable = new TextureRegionDrawable(soldierRegion);
+        Image image = new Image(drawable);
+        image.setScaling(Scaling.fit);
+        root.add(image);
+        
+        root.row();
+        Label label = new Label("INFANTRY", skin);
+        root.add(label);
+        
+        root.row();
+        drawable = new TextureRegionDrawable(healthRegion);
+        image = new Image(drawable);
+        image.setScaling(Scaling.fit);
+        root.add(image);
+    
+        root = new Table();
+        root.setFillParent(true);
+        root.pad(10);
+        rightStage.addActor(root);
+    
+        root.defaults().space(10);
+        drawable = new TextureRegionDrawable(ammoRegion);
+        image = new Image(drawable);
+        image.setScaling(Scaling.fit);
+        root.add(image);
+    
+        root.row();
+        label = new Label("x23", skin);
+        root.add(label);
+        
+        root.row();
+        label = new Label("Primary Objective: Proceed to main living space and erradicate all rodents", skin);
+        label.setWrap(true);
+        root.add(label).growX();
+    }
+    
+    @Override
+    public void render() {
+        ScreenUtils.clear(Color.DARK_GRAY);
+        
+        leftStage.act();
+        rightStage.act();
+        
+        leftViewport.apply();
+        leftStage.draw();
+        
+        rightViewport.apply();
+        rightStage.draw();
+        
+        fitViewport.apply();
+        spriteBatch.setProjectionMatrix(fitViewport.getCamera().combined);
+        spriteBatch.begin();
+        spriteBatch.draw(textureRegion, 0, 0);
+        spriteBatch.end();
+    }
+    
+    @Override
+    public void resize(int width, int height) {
+        fitViewport.update(width, height, true);
+        leftViewport.update(fitViewport.getLeftGutterWidth(), height, true);
+        leftViewport.setScreenPosition(0, 0);
+        rightViewport.update(fitViewport.getRightGutterWidth(), height, true);
+        rightViewport.setScreenPosition(fitViewport.getRightGutterX(), 0);
+    }
+    
+    @Override
+    public void dispose() {
+        spriteBatch.dispose();
+        textureRegion.getTexture().dispose();
+        ammoRegion.getTexture().dispose();
+        soldierRegion.getTexture().dispose();
+        healthRegion.getTexture().dispose();
+        skin.dispose();
+    }
+}
+```
 
 Make the gutter part of the game.
 
