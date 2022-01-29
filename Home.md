@@ -15,34 +15,38 @@ Let’s apply a FitViewport.
 
 ![Untitled_1 6 1](https://user-images.githubusercontent.com/12948924/151670863-8d4bfa50-2fad-462e-9ed5-4c24a5be5f35.png)
 
-You have to provide a world width and height to create one. Think of these values as the size of your game window under perfect conditions for now. 800 by 800 is a fine example. Let’s do our resize test again. We’re always going to have the same aspect ratio. This “world” we defined will always be visible. The trouble is that we get these black borders on the side. It’s like trying to watch an old movie on a modern wide-screen TV. Monitors are no longer square.
+You have to provide a world width and height to create one. Think of these values as the size of your game window under perfect conditions for now. 800 by 800 is a fine example. Let’s do our resize test again. We’re always going to have the same aspect ratio. This “world” we defined will always be visible. The trouble is that we get these black borders on the side.
+
+![Untitled_1 6 2](https://user-images.githubusercontent.com/12948924/151670870-50db6c31-43ae-4d6c-b7d5-82f46ba9273a.png)
+
+It’s like trying to watch an old movie on a modern wide-screen TV. Monitors are no longer square.
 
 Choosing a viewport is all about compromise. FitViewport’s concession is adding black borders. FillViewport’s is cutting off part of the view to fill the entire screen.
 
-![Untitled_1 6 2](https://user-images.githubusercontent.com/12948924/151670870-50db6c31-43ae-4d6c-b7d5-82f46ba9273a.png)
+![Untitled_1 7 1](https://user-images.githubusercontent.com/12948924/151670876-66c25acd-a08c-4071-b7b8-661621b4fb03.png)
 
 It maintains the same aspect ratio, but some of the world is going to be hidden.
 Neither one of these are completely ideal. That’s why a lot of people go with ExtendViewport for their games.
 
-![Untitled_1 7 1](https://user-images.githubusercontent.com/12948924/151670876-66c25acd-a08c-4071-b7b8-661621b4fb03.png)
+![Untitled_1 8 1](https://user-images.githubusercontent.com/12948924/151670880-79a4fa20-e955-4c1d-9ee9-5d574990c499.png)
 
 It keeps the aspect ratio like a FitViewport, but to avoid the black borders it extends the visible world to fill in the empty space. So, you’re not going to have full control of the view dimensions, but this is the best option for explorable worlds.
 
 The truth is you have to pick the best viewport for the circumstances of your game. And you don’t have to stick with one viewport either. You can have a different viewport for every screen. For example, your game screen could have an ExtendViewport and your menu could have a ScreenViewport.
 
-![Untitled_1 8 1](https://user-images.githubusercontent.com/12948924/151670880-79a4fa20-e955-4c1d-9ee9-5d574990c499.png)
+![Untitled_1 9 1](https://user-images.githubusercontent.com/12948924/151670885-9593e80f-934d-47d4-b5b3-4ec3a17c671a.png)
 
 ScreenViewport is ideal for UI because it will always be pixel for pixel. No black borders and no stretching. If your window is 540x1080, your “world” would be 540x1080. With Scene2D’s ability to dynamically resize widgets with nine patches and the like, there’s really no need for any other viewport in this context. This is really the only way to avoid nasty blurring of fonts and edges. The exception to this is pixel art games, but those should be using advanced setups with framebuffers.
 
 How about a game screen with a user interface overlayed on the top? The best way to achieve this is by having two viewports at the same time.
 
-![Untitled_1 9 1](https://user-images.githubusercontent.com/12948924/151670885-9593e80f-934d-47d4-b5b3-4ec3a17c671a.png)
+![Untitled_1 10 1](https://user-images.githubusercontent.com/12948924/151670892-1c60e8e3-8bf2-436d-af57-e695d642903e.png)
 
 You can, in fact, use as many viewports as you want simultaneously. You just have to make sure to apply each viewport before you start drawing things for that layer. So, I apply the ExtendViewport to draw my game world, then I apply my ScreenViewport to draw the Scene2D stage on top.
 
 Hey. Yeah. I’m talking to you. We’ve been avoiding the conversation about world units so far. Let’s talk. I like pixels. My monitor resolution is measured in pixels. My game graphics are made out of pixels. Coming from using the AWT Canvas from way back, pixels make sense to me. But your game world is not made up of pixels. A lot of you use libraries like Box2D to handle your physics and collision detection. Box2D uses meters. For scale, your player character could be just 1 meter tall.
 
-![Untitled_1 10 1](https://user-images.githubusercontent.com/12948924/151670892-1c60e8e3-8bf2-436d-af57-e695d642903e.png)
+![Untitled_1 17 1](https://user-images.githubusercontent.com/12948924/151670896-a8c3fdcf-6187-4121-a934-0bb030920d2f.png)
 
 This works because measurements are nice and small. You get more floating-point error when you increase the scale of your numbers. Box2D would simply implode if you tried to feed it pixel values. I have to admit, I use pixel units for my jam games and I always regret it when I’m defining gravity in tens of thousands of pixels per frame. Not good. Even if you don’t use Box2D, using meters or any sort of game unit that you define is also a lot simpler to work with and conceptualize.
 
