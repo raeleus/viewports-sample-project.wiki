@@ -7,6 +7,8 @@ Most people make the mistake of jumping straight into projections and world unit
 
 See, it doesn’t look like there’s anything wrong here. But, what if you resize the window. Ahh, yes. That, indeed, looks like crap. And what if we want our game to work on various devices with different aspect ratios? We want everyone to have a similar experience and we certainly don’t want anyone to have an unfair advantage. We need to have some way of controlling that.
 
+![Untitled_1 4 2](https://user-images.githubusercontent.com/12948924/151670977-a95fbccf-e2c1-4678-baf2-4099d88fb3b8.png)
+
 Let’s apply a FitViewport. You have to provide a world width and height to create one. Think of these values as the size of your game window under perfect conditions for now. 800 by 800 is a fine example. Let’s do our resize test again. We’re always going to have the same aspect ratio. This “world” we defined will always be visible. The trouble is that we get these black borders on the side. It’s like trying to watch an old movie on a modern wide-screen TV. Monitors are no longer square.
 
 Choosing a viewport is all about compromise. FitViewport’s concession is adding black borders. FillViewport’s is cutting off part of the view to fill the entire screen. It maintains the same aspect ratio, but some of the world is going to be hidden.
